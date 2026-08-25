@@ -1,9 +1,10 @@
 package com.elmehdi.ecommerce.product.controller;
 
-import com.elmehdi.ecommerce.product.entity.Product;
+import com.elmehdi.ecommerce.product.dto.ProductRequest;
+import com.elmehdi.ecommerce.product.dto.ProductResponse;
 import com.elmehdi.ecommerce.product.service.ProductService;
-import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,26 +19,28 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> getAllProducts() {
+    public List<ProductResponse> getAllProducts() {
         return productService.getAllProducts();
     }
 
     @GetMapping("/{id}")
-    public Product getProductById(@PathVariable Long id) {
+    public ProductResponse getProductById(@PathVariable Long id) {
         return productService.getProductById(id);
     }
 
     @PostMapping
-    public Product createProduct(@Valid @RequestBody Product product) {
-        return productService.createProduct(product);
+    public ProductResponse createProduct(
+            @Valid @RequestBody ProductRequest request
+    ) {
+        return productService.createProduct(request);
     }
 
     @PutMapping("/{id}")
-    public Product updateProduct(
+    public ProductResponse updateProduct(
             @PathVariable Long id,
-            @Valid @RequestBody Product product
+            @Valid @RequestBody ProductRequest request
     ) {
-        return productService.updateProduct(id, product);
+        return productService.updateProduct(id, request);
     }
 
     @DeleteMapping("/{id}")

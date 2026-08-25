@@ -1,7 +1,11 @@
 package com.elmehdi.ecommerce.product.service;
-import com.elmehdi.ecommerce.exception.ResourceNotFoundException;
+
+import com.elmehdi.ecommerce.product.dto.ProductRequest;
+import com.elmehdi.ecommerce.product.dto.ProductResponse;
 import com.elmehdi.ecommerce.product.entity.Product;
+import com.elmehdi.ecommerce.product.mapper.ProductMapper;
 import com.elmehdi.ecommerce.product.repository.ProductRepository;
+import com.elmehdi.ecommerce.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,31 +19,47 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
+    public List<ProductResponse> getAllProducts() {
+        return productRepository.findAll()
+                .stream()
+                .map(ProductMapper::toResponse)
+                .toList();
     }
 
-    public Product getProductById(Long id) {
-        return productRepository.findById(id)
+    public ProductResponse getProductById(Long id) {
+        Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
+        return ProductMapper.toResponse(product);
     }
 
-    public Product createProduct(Product product) {
-        return productRepository.save(product);
+    public ProductResponse createProduct(ProductRequest request) {
+        Product product = ProductMapper.toEntity(request);
+
+        Product savedProduct = productRepository.save(product);
+
+        return ProductMapper.toResponse(savedProduct);
     }
 
-    public Product updateProduct(Long id, Product product) {
-        Product existingProduct = getProductById(id);
+    public ProductResponse updateProduct(Long id, ProductRequest request) {
+        Product existingProduct = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        existingProduct.setName(product.getName());
-        existingProduct.setDescription(product.getDescription());
-        existingProduct.setPrice(product.getPrice());
-        existingProduct.setStock(product.getStock());
+        existingProduct.setName(request.getName());
+        existingProduct.setDescription(request.getDescription());
+        existingProduct.setPrice(request.getPrice());
+        existingProduct.setStock(request.getStock());
 
-        return productRepository.save(existingProduct);
+        Product updatedProduct = productRepository.save(existingProduct);
+
+        return ProductMapper.toResponse(updatedProduct);
     }
 
     public void deleteProduct(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Product not found");
+        }
+
         productRepository.deleteById(id);
     }
 }
