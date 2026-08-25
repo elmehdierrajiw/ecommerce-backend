@@ -1,12 +1,14 @@
-package com.elmehdi.ecommerce.product.controller;
 
+package com.elmehdi.ecommerce.product.controller;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.elmehdi.ecommerce.product.dto.ProductRequest;
 import com.elmehdi.ecommerce.product.dto.ProductResponse;
 import com.elmehdi.ecommerce.product.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/products")
@@ -19,8 +21,8 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> getAllProducts() {
-        return productService.getAllProducts();
+    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+        return productService.getAllProducts(pageable);
     }
 
     @GetMapping("/{id}")
