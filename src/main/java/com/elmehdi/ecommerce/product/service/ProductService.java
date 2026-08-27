@@ -61,4 +61,12 @@ public class ProductService {
 
         productRepository.deleteById(id);
     }
+    public Page<ProductResponse> searchProducts(
+            String name,
+            Pageable pageable
+    ) {
+        return productRepository
+                .findByNameContainingIgnoreCase(name, pageable)
+                .map(ProductMapper::toResponse);
+    }
 }

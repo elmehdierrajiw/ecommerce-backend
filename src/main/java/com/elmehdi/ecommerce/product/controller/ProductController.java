@@ -21,8 +21,15 @@ public class ProductController {
     }
 
     @GetMapping
-    public Page<ProductResponse> getAllProducts(Pageable pageable) {
-        return productService.getAllProducts(pageable);
+    public Page<ProductResponse> getAllProducts(
+            @RequestParam(required = false) String name,
+            Pageable pageable
+    ) {
+        if (name == null || name.isBlank()) {
+            return productService.getAllProducts(pageable);
+        }
+
+        return productService.searchProducts(name, pageable);
     }
 
     @GetMapping("/{id}")
