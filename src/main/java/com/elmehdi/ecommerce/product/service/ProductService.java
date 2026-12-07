@@ -7,8 +7,7 @@ import com.elmehdi.ecommerce.product.mapper.ProductMapper;
 import com.elmehdi.ecommerce.product.repository.ProductRepository;
 import com.elmehdi.ecommerce.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 
 @Service
@@ -60,13 +59,5 @@ public class ProductService {
         }
 
         productRepository.deleteById(id);
-    }
-    public Page<ProductResponse> searchProducts(
-            String name,
-            Pageable pageable
-    ) {
-        return productRepository
-                .findByNameContainingIgnoreCase(name, pageable)
-                .map(ProductMapper::toResponse);
     }
 }
